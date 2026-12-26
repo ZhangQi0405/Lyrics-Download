@@ -8,7 +8,7 @@
 
   const CONTEXT_TTL = 10 * 60 * 1000;
   const MAX_LYRIC_LENGTH = 2 * 1024 * 1024;
-  const SONG_MODULE_PATH = /^\/assets\/(?:stores|mainWindow)-[\w-]+\.js$/;
+  const SONG_MODULE_PATH = /^\/assets\/(?:music|stores|mainWindow)-[\w-]+\.js$/;
   const REQUEST_OPTIONS = { timeout: 15000, skipErrorMessage: true };
   const functionSource = (value) => Function.prototype.toString.call(value);
 
@@ -146,8 +146,9 @@
       let info;
       try { info = helper?.getPlayerInfoObj(song); } catch { /* 使用歌曲自身的信息兜底。 */ }
       const title = String(info?.name || song.name || "未知歌曲");
-      const artist = String(info?.artist || "未知歌手");
-      const album = String(info?.album || "");
+      const names = Array.isArray(song.artists) ? song.artists : [song.artists];
+      const artist = String(info?.artist || names.map(a => typeof a === "string" ? a : a?.name).filter(Boolean).join("/") || "未知歌手");
+      const album = String(info?.album || (typeof song.album === "string" ? song.album : song.album?.name) || "");
       const provides = app?._context?.provides;
       const pinia = provides && Reflect.ownKeys(provides).map((key) => provides[key]).find((value) => value?._s instanceof Map);
       const naming = pinia?._s.get("setting")?.fileNameFormat;

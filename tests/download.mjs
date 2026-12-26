@@ -27,7 +27,7 @@ function call(method, params = {}, sessionId) {
   });
 }
 const fixture = `<!doctype html><meta charset=utf-8><div id="app"><div class="download-song"><div class="menu"><button class="n-button--primary-type">下载歌曲</button></div></div></div>
-<script type="module" src="/assets/stores-fixture.js"></script><script>
+<script type="module" src="/assets/music-fixture.js"></script><script>
 const el=document.querySelector('.download-song');document.querySelector('#app')._vnode={component:{type:{name:'DownloadSong'},subTree:{el},props:{song:{id:42,platform:'test',name:'测试曲'}}}};
 </script>`;
 const moduleText = `export async function lyric(id,platform){const route={url:'/v1/song/lyric'};if(id!=='42'||platform!=='test')throw Error('wrong song');return {lyric:'[00:01.00]测试歌词'}}`;
@@ -39,7 +39,7 @@ browser.stdio[4].on('data', data => {
     if(waiting.has(m.id)){waiting.get(m.id)(m);waiting.delete(m.id);}
     if(m.method==='Fetch.requestPaused'){
       const p=new URL(m.params.request.url).pathname;
-      const body=p==='/'?fixture:p==='/assets/stores-fixture.js'?moduleText:'';
+      const body=p==='/'?fixture:p==='/assets/music-fixture.js'?moduleText:'';
       void call('Fetch.fulfillRequest',{requestId:m.params.requestId,responseCode:body?200:404,responseHeaders:[{name:'Content-Type',value:p.endsWith('.js')?'text/javascript':'text/html;charset=utf-8'}],body:Buffer.from(body).toString('base64')},m.sessionId);
     }
   }
