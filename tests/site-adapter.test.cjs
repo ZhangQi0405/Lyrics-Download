@@ -197,6 +197,24 @@ function moduleFixture({ preloads = [], resources = [], loadModule }) {
   return adapter;
 }
 
+test("新版 music 模块独立提供取词函数，歌手和专辑来自下载弹窗", async () => {
+  const { app, modal, song } = fixture();
+  song.artists = [{ name: "甲" }, { name: "乙" }];
+  song.album = { name: "测试专辑" };
+  const direct = (id, platform) => ({ url: "/v1/song/lyric", lyric: `${platform}:${id}` });
+  const adapter = createAdapter({
+    document: { querySelector: s => s === "#app" ? app : modal, querySelectorAll: () => [] },
+    origin: "https://y.hmusic.top",
+    performance: { getEntriesByType: () => ["music-new", "stores-old", "mainWindow-old"].map(key => ({ name: `/assets/${key}.js` })) },
+    loadModule: async url => url.endsWith("/music-new.js") ? { at: direct } : {},
+  });
+  const { context, lyrics } = await adapter.getLyrics("test-token");
+  assert.equal(lyrics.lyric, "kuwo:42");
+  assert.equal(context.artist, "甲/乙");
+  assert.equal(context.filenameBase, "甲&乙 - 歌曲");
+  assert.equal(context.album, "测试专辑");
+});
+
 test("只从预加载标签发现新版主窗口模块并调用它直接导出的歌词函数", async () => {
   const imports = [];
   const requests = [];
